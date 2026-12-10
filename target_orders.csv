@@ -1,0 +1,11 @@
+source_order_id,source_customer_id,order_timestamp,order_status,discount_percent,currency,shipping_address,gross_amount,discount_amount,taxable_amount,tax_amount,total_amount
+1,1,2026-10-06 10:30:00+00,COMPLETED,15.00,EUR,"Bulevar oslobodjenja 12, Novi Sad, Serbia",205.00,30.75,174.25,34.85,209.10
+2,1,2026-10-01 10:00:00+00,PENDING,0.00,EUR,"Bulevar oslobodjenja 12, Novi Sad, Serbia",128.00,0.00,128.00,25.60,153.60
+3,2,2026-10-07 11:30:00+00,CANCELLED,0.00,USD,"Knez Mihailova 25, Belgrade, Serbia",288.49,0.00,288.49,28.85,317.34
+4,2,2026-10-02 11:00:00+00,IN_PROGRESS,10.00,EUR,"Knez Mihailova 25, Belgrade, Serbia",220.50,22.05,198.45,39.69,238.14
+5,3,2026-10-08 12:30:00+00,PENDING,100.00,EUR,"Cara Dusana 18, Nis, Serbia",110.00,110.00,0.00,0.00,0.00
+6,3,2026-10-03 12:00:00+00,PENDING,5.00,USD,"Cara Dusana 18, Nis, Serbia",319.97,16.00,303.97,30.40,334.37
+7,4,2026-10-09 13:30:00+00,IN_PROGRESS,5.00,RSD,"Zmaj Jovina 7, Kragujevac, Serbia",4500.00,225.00,4275.00,855.00,5130.00
+8,4,2026-10-04 13:00:00+00,COMPLETED,0.00,RSD,"Zmaj Jovina 7, Kragujevac, Serbia",8800.00,0.00,8800.00,1760.00,10560.00
+9,5,2026-10-10 14:30:00+00,COMPLETED,7.50,EUR,"Dunavska 31, Novi Sad, Serbia",173.00,12.98,160.02,32.00,192.02
+10,5,2026-10-05 14:00:00+00,IN_PROGRESS,0.00,JPY,"Dunavska 31, Novi Sad, Serbia",12000.00,0.00,12000.00,2400.00,14400.00

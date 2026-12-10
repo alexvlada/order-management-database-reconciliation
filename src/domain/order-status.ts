@@ -1,0 +1,13 @@
+export enum OrderStatus {
+  NEW = "NEW",
+  PROCESSING = "PROCESSING",
+  SHIPPED = "SHIPPED",
+  CANCELLED = "CANCELLED"
+}
+
+export enum TargetOrderStatus {
+  PENDING = "PENDING",
+  IN_PROGRESS = "IN_PROGRESS",
+  COMPLETED = "COMPLETED",
+  CANCELLED = "CANCELLED"
+}

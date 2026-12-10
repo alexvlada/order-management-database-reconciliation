@@ -1,0 +1,33 @@
+{
+  "name": "order-management-database-reconciliation",
+  "version": "1.0.0",
+  "description": "Order Management and Database Reconciliation System",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "keywords": [
+    "typescript",
+    "postgresql",
+    "playwright",
+    "etl",
+    "database-reconciliation",
+    "qa-automation"
+  ],
+  "devDependencies": {
+    "@types/node": "^26.6.6",
+    "@types/pg": "^8.23.1",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.0"
+  },
+  "dependencies": {
+    "decimal.js": "^10.6.0",
+    "dotenv": "^18.0.9",
+    "pg": "^8.23.1"
+  }
+}

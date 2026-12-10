@@ -1,0 +1,29 @@
+{
+  "orderId": "1001",
+  "customerId": "501",
+  "orderDate": "2026-11-03T10:00:00.000Z",
+  "status": "NEW",
+  "discountPercent": "10",
+  "currencyCode": "EUR",
+  "shippingAddress": "Belgrade, Serbia",
+  "items": [
+    {
+      "orderItemId": "1",
+      "orderId": "1001",
+      "productId": "101",
+      "quantity": 2,
+      "unitPrice": "500.00",
+      "taxRate": "20",
+      "currencyCode": "EUR"
+    },
+    {
+      "orderItemId": "2",
+      "orderId": "1001",
+      "productId": "102",
+      "quantity": 1,
+      "unitPrice": "50.00",
+      "taxRate": "10",
+      "currencyCode": "EUR"
+    }
+  ]
+}
