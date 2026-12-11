@@ -463,3 +463,211 @@ This repository demonstrates database-oriented backend engineering practices:
 - unit testing and database integration testing.
 
 The implementation is intentionally focused on these core requirements rather than introducing additional infrastructure or frameworks that are not needed for the current scope.
+
+## 13. SQL Examples
+
+This section contains practical SQL examples for querying and validating data in the Source and Target PostgreSQL databases.
+
+All examples use the PostgreSQL containers provided by the project's Docker Compose configuration.
+
+### 13.1 Database Setup and Connection
+
+Start the database containers from the project root directory:
+
+```powershell
+docker compose up -d
+```
+
+Verify that both containers are running:
+
+```powershell
+docker compose ps
+```
+
+The project uses two separate PostgreSQL databases:
+
+| Connection Parameter | Source Database | Target Database |
+|----------------------|-----------------|-----------------|
+| Container            | order-source-db | order-target-db |
+| Host                 | localhost       | localhost       |
+| Port                 | 5433            | 5434            |
+| Database             | source_db       | target_db       |
+| Username             | source_user     | target_user     |
+
+Connect to the Source database:
+
+```powershell
+docker exec -it order-source-db psql -U source_user -d source_db
+```
+
+Connect to the Target database:
+
+```powershell
+docker exec -it order-target-db psql -U target_user -d target_db
+```
+
+To list available tables in either database:
+
+```sql
+\dt
+```
+
+To exit the PostgreSQL interactive session:
+
+```sql
+\q
+```
+
+### 13.2 Source Database Queries
+
+The following examples are executed in the `source_db` database.
+
+#### Order Details
+
+Retrieve order details, including customer information, product names, quantities, and historical item prices.
+
+```sql
+SELECT
+    o.order_id,
+    o.order_date,
+    o.status,
+    c.first_name || ' ' || c.last_name AS customer_name,
+    p.product_name,
+    oi.quantity,
+    oi.unit_price,
+    oi.currency_code
+FROM orders o
+JOIN customers c
+    ON c.customer_id = o.customer_id
+JOIN order_items oi
+    ON oi.order_id = o.order_id
+JOIN products p
+    ON p.product_id = oi.product_id
+   AND p.currency_code = oi.currency_code
+ORDER BY
+    o.order_id,
+    oi.order_item_id;
+```
+
+#### Customer Order Statistics
+
+Calculate the number of orders and total ordered quantities for each customer.
+
+```sql
+SELECT
+    c.customer_id,
+    c.first_name || ' ' || c.last_name AS customer_name,
+    COUNT(DISTINCT o.order_id) AS total_orders,
+    COALESCE(SUM(oi.quantity), 0) AS total_items
+FROM customers c
+LEFT JOIN orders o
+    ON o.customer_id = c.customer_id
+LEFT JOIN order_items oi
+    ON oi.order_id = o.order_id
+GROUP BY
+    c.customer_id,
+    c.first_name,
+    c.last_name
+ORDER BY
+    total_orders DESC,
+    customer_name;
+```
+
+### 13.3 Target Database Queries
+
+The following examples are executed in the `target_db` database.
+
+#### Financial Integrity Check
+
+Verify that order header amounts match the aggregated amounts of their corresponding order lines.
+
+```sql
+SELECT
+    so.source_order_id,
+    so.currency,
+    so.gross_amount AS header_gross,
+    COALESCE(SUM(sol.gross_amount), 0) AS lines_gross,
+    so.discount_amount AS header_discount,
+    COALESCE(SUM(sol.discount_amount), 0) AS lines_discount,
+    so.taxable_amount AS header_taxable,
+    COALESCE(SUM(sol.taxable_amount), 0) AS lines_taxable,
+    so.tax_amount AS header_tax,
+    COALESCE(SUM(sol.tax_amount), 0) AS lines_tax,
+    so.total_amount AS header_total,
+    COALESCE(SUM(sol.total_amount), 0) AS lines_total
+FROM sales_orders so
+LEFT JOIN sales_order_lines sol
+    ON sol.sales_order_id = so.sales_order_id
+GROUP BY
+    so.sales_order_id,
+    so.source_order_id,
+    so.currency,
+    so.gross_amount,
+    so.discount_amount,
+    so.taxable_amount,
+    so.tax_amount,
+    so.total_amount
+HAVING
+       so.gross_amount <> COALESCE(SUM(sol.gross_amount), 0)
+    OR so.discount_amount <> COALESCE(SUM(sol.discount_amount), 0)
+    OR so.taxable_amount <> COALESCE(SUM(sol.taxable_amount), 0)
+    OR so.tax_amount <> COALESCE(SUM(sol.tax_amount), 0)
+    OR so.total_amount <> COALESCE(SUM(sol.total_amount), 0);
+```
+
+An empty result indicates that all order header amounts match the corresponding aggregated order line amounts.
+
+#### Reconciliation History
+
+Retrieve the latest reconciliation results, including detected differences.
+
+```sql
+SELECT
+    result_id,
+    source_order_id,
+    reconciliation_status,
+    differences,
+    checked_at
+FROM reconciliation_results
+ORDER BY checked_at DESC
+LIMIT 20;
+```
+
+#### ETL Batch Monitoring
+
+Monitor ETL batch execution, processing statistics, and recorded errors.
+
+```sql
+SELECT
+    b.batch_id,
+    b.mode,
+    b.batch_status,
+    b.started_at,
+    b.finished_at,
+    b.total_records,
+    b.processed_records,
+    b.successful_records,
+    b.failed_records,
+    COUNT(e.error_id) AS logged_errors
+FROM etl_batch_log b
+LEFT JOIN etl_error_log e
+    ON e.batch_id = b.batch_id
+GROUP BY
+    b.batch_id,
+    b.mode,
+    b.batch_status,
+    b.started_at,
+    b.finished_at,
+    b.total_records,
+    b.processed_records,
+    b.successful_records,
+    b.failed_records
+ORDER BY b.started_at DESC;
+
+```
+
+### 13.4 Database Access
+
+The databases can also be accessed using any PostgreSQL-compatible SQL client with the connection parameters listed in Section 13.1.
+
+Source and Target are separate database instances. Queries must be executed against the appropriate database.
